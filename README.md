@@ -1,9 +1,6 @@
 # Toilettes Paris — application Android (APK léger : 665 Ko)
 
-Application Android **native minimale** qui embarque l'application web
-« Toilettes publiques de Paris » (dossier voisin `../toilettes-paris`) dans
-une WebView. **Aucun framework** : pas de Gradle, pas d'AndroidX, pas de
-Kotlin — une seule `Activity` plateforme Java + une WebView.
+Application Android toute simple qui montre les sanisettes de Paris intra-muros
 
 ```
 APK final : dist/toilettes-paris.apk   (680 836 octets ≈ 665 Ko)
@@ -32,55 +29,10 @@ Compatible Android 6 (API 23) → Android 15. Signé avec un keystore debug
 local (schémas v1 + v2 + v3 vérifiés) — pour une publication Play Store,
 générer une clé de release et modifier `build.sh` en conséquence.
 
-## Ergonomie mobile (spécifique à l'app Android)
+## Ergonomie mobile
+c'est tout simple, mais je n'ai pas vraiment fait attention a la lisibilité pour les daltoniens.
 
-L'app est détectée côté page via le pont `AndroidLocation` (classe
-`app-android` sur le `<body>`) : les améliorations ci-dessous ne
-s'appliquent **qu'à l'application Android**, la version web est inchangée.
 
-- **Bandeau défilant supprimé** : le bandeau noir « ★ OPEN DATA… » en haut
-  de page est retiré dans l'app (il est conservé sur le web), ce qui
-  libère de la place et fait remonter la carte.
-- **« ☰ RÉSULTATS » : la liste en un tap** : bouton dans la barre
-d'outils (toujours visible) avec **pastille du nombre de résultats**,
-  synchronisée avec les filtres. La section résultats s'ouvre en
-  **panneau glissant plein écran** par le bas (fond assombri, fermeture
-  par le fond ou le bouton, défilement de page bloqué). Un **tap sur un
-  résultat** referme la liste, **recentre la carte** sur la toilette et
-  affiche sa **fiche juste sous la carte**.
-- **Filtres jamais perdus en scrollant** : bouton **« ⚙ FILTRES »** dans la
-  barre d'outils de la carte (toujours visible, la carte étant collante en
-  haut) qui ouvre les filtres en panneau glissant par le bas, avec fond
-  assombri et pastille orange indiquant le nombre de filtres actifs.
-  Fermeture par ×, par le fond ou par le bouton ; le défilement de la page
-  est bloqué pendant l'ouverture.
-- **« ◎ ME LOCALISER » (GPS)** : le bouton de la barre d'outils appelle le
-  pont Java `AndroidLocation.locate()` (`addJavascriptInterface`). Le code
-  natif demande la permission POSITION au premier clic, réutilise une
-  position en cache de moins de 2 min sinon interroge GPS + réseau avec un
-  timeout de 20 s, puis transmet les coordonnées à la page via
-  `window.setUserPosition(lat, lon)` (`evaluateJavascript`). La page
-  projette le point (Mercator, mêmes paramètres que le build), teste son
-  appartenance à Paris par lancer de rayon sur les polygones des
-  arrondissements embarqués, puis : dans Paris → marqueur orange « VOUS »
-  + recentrage de la carte ; hors Paris → message « HORS DE PARIS · à
-  environ X km du centre de Paris » (Lyon, Saint-Denis, banlieue…).
-  Erreurs gérées : permission refusée, GPS/localisation éteinte, timeout,
-  coordonnées invalides. Hors Android (version web), le bouton se replie
-  sur `navigator.geolocation`.
-- **Zoom/dézoom à deux doigts** (pinch) et déplacement à deux doigts sur
-  la carte, en plus des boutons +/− et du glisser à un doigt. Le point de
-  la carte situé sous les doigts reste fixe pendant le pinch.
-- **Carte plus grande** : la vue d'accueil remplit la largeur de l'écran
-  (mode « cover », ~1,75× plus grande), les marqueurs sont dimensionnés en
-  pixels écran avec croissance au zoom (9 → 18 px) pour rester lisibles,
-  et la carte reste collée en haut pendant le défilement de la liste.
-- **Bouton AGRANDIR / RÉDUIRE** : passe la carte en plein écran (toute la
-  hauteur de l'écran) et restaure la vue précédente à la sortie.
-- Côté WebView (`MainActivity.java`) : `setUseWideViewPort(true)` +
-  `setLoadWithOverviewMode(true)` pour un rendu à l'échelle du téléphone,
-  et les flags `setAllowUniversalAccessFromFileURLs` pour le bouton
-  « ↻ ACTUALISER ».
 
 ## Builder
 
