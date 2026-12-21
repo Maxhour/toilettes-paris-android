@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="fr.toilettesparis"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <!-- Uniquement pour le bouton « ↻ ACTUALISER » (opendata.paris.fr).
+         L'application fonctionne entièrement hors-ligne sans elle. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Uniquement pour le bouton « ◎ ME LOCALISER » (position GPS).
+         Demandée à l'utilisateur au premier clic, jamais au démarrage. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Localisation optionnelle : l'app reste installable sur un appareil
+         sans puce GPS (position réseau, ou message « hors de Paris »). -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
+    <uses-sdk
+        android:minSdkVersion="23"/>
+    <!-- targetSdk 34 : pas d'edge-to-edge forcé, installation OK sur Android 6 → 15. -->
+
+    <application
+        android:label="Toilettes Paris"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

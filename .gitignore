@@ -1,0 +1,16 @@
+# Outils Android locaux (voir README.md pour leur installation)
+tools/android-sdk/
+tools/ecj.jar
+tools/*.zip
+
+# Clé de signature locale, régénérée par build.sh si absente
+tools/debug.keystore
+
+# Fichiers de build intermédiaires
+build/
+
+# Configuration locale
+local.properties
+.idea/
+*.iml
+.gradle/
