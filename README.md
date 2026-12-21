@@ -1,4 +1,4 @@
-# Toilettes Paris — application Android (APK léger : 665 Ko)
+# Toilettes Paris — application Android (APK léger : 665 Ko) attention, c'est full vibe codé. 
 
 Application Android toute simple qui montre les sanisettes de Paris intra-muros
 
