@@ -1,13 +1,13 @@
-# Toilettes Paris — application Android (APK léger : 665 Ko) attention, c'est full vibe codé. 
+# Toilettes Paris — application Android (APK : 5,1 Mio) — attention, c'est full vibe codé.
 
 Application Android toute simple qui montre les sanisettes de Paris intra-muros
 
 ```
-APK final : dist/toilettes-paris.apk   (680 836 octets ≈ 665 Ko)
-├── classes.dex .............. 8,0 Ko   (une seule Activity + son pont GPS !)
-├── AndroidManifest.xml ...... 3,1 Ko
+APK final : dist/toilettes-paris.apk   (5 383 044 octets ≈ 5,1 Mio)
+├── classes.dex .............. 8 176 octets (une seule Activity + son pont GPS !)
+├── AndroidManifest.xml ...... 3 144 octets
 ├── resources.arsc + icônes .. ~10 Ko
-└── assets/www/index.html .... 2,9 Mo → ~640 Ko compressé dans l'APK
+└── assets/www/index.html .... 17 563 994 octets → 5 354 012 octets compressés
 ```
 
 ## Installer sur un téléphone
@@ -29,8 +29,29 @@ Compatible Android 6 (API 23) → Android 15. Signé avec un keystore debug
 local (schémas v1 + v2 + v3 vérifiés) — pour une publication Play Store,
 générer une clé de release et modifier `build.sh` en conséquence.
 
+## Fond de carte OpenStreetMap
+
+Le fond est désormais un **SVG vectoriel local généré depuis OpenStreetMap** :
+110 558 bâtiments, 136 335 tronçons de voirie, le rail, les plans d’eau, les
+parcs et 5 500 étiquettes. L’extrait **PBF** est lu directement avec Pyosmium,
+qui assemble les relations multipolygon ; aucun shapefile intermédiaire n’est
+utilisé. Un test automatique détecte les segments artificiels dans les plans
+d’eau. Il n’utilise ni tuiles raster ni service de carte en ligne. Bâtiments, rues résidentielles et petits chemins apparaissent
+progressivement au zoom pour préserver la lisibilité et la fluidité.
+
+La mention **© OpenStreetMap contributors** est visible sur la carte et dans le
+pied de page (licence ODbL, <https://www.openstreetmap.org/copyright>). Les
+toilettes, filtres, marqueurs et le GPS conservent la projection Mercator et les
+limites des arrondissements de la Ville de Paris.
+
+Pour mettre à jour le fond, reconstruire d’abord la version web dans
+`../toilettes-paris` (voir son README : `refresh_osm.py`, `build_map.py`, puis
+`build_standalone.py`), puis relancer `./build.sh` ici. Le bouton « ACTUALISER »
+de l’app ne met à jour que les toilettes, jamais le fond OSM.
+
 ## Ergonomie mobile
-c'est tout simple, mais je n'ai pas vraiment fait attention a la lisibilité pour les daltoniens.
+
+C'est tout simple, mais je n'ai pas vraiment fait attention à la lisibilité pour les daltoniens.
 
 
 
@@ -110,7 +131,7 @@ toilettes-paris-android/
 - **`targetSdk 34`** : pas d'edge-to-edge forcé (Android 15), donc zéro code
   de gestion des insets.
 - Le DEX ne fait que **8 Ko** (WebView + pont GPS, APIs plateforme
-  uniquement) ; l'essentiel du poids reste l'app web (compressée ~×4,5
+  uniquement) ; l'essentiel du poids reste l'app web (compressée ~×3,3
   dans le zip de l'APK).
 
 ## Notes et limites (honnêteté)
@@ -118,8 +139,8 @@ toilettes-paris-android/
 - **Vérifications effectuées** (statiques) : `aapt2 dump badging` (package,
   label, icônes, activity launchable, min/target SDK), `apksigner verify`
   (v1+v2+v3), `zipalign -c`, contenu du DEX (`apkanalyzer` : bien
-  `fr.toilettesparis.MainActivity`), checksum MD5 de l'asset web identique
-  à la source.
+  `fr.toilettesparis.MainActivity`), checksum SHA-256 de l'asset web identique
+  à la source et à celui empaqueté dans l'APK.
 - **Non testé à l'exécution** : aucun émulateur/appareil dans cet
   environnement. À valider sur un vrai téléphone (`adb install` puis
   lancer) — notamment le bouton « ↻ ACTUALISER » depuis une page
@@ -127,9 +148,9 @@ toilettes-paris-android/
   sont activés exprès pour ça ; c'est une relaxation de sécurité acceptable
   car le contenu embarqué est local et de confiance), et le bouton
   « ◎ ME LOCALISER » (chaîne complète permission système → GPS → pont JS →
-  marqueur). Côté web, la logique de localisation est testée (95 checks
-  Playwright, position mockée) ; seule la partie native (permission,
-  `LocationManager`) reste à valider sur appareil.
+  marqueur). Côté web, **146 vérifications Playwright passent** (positions
+  mockées, clics réels, rotation, mode hors ligne) ; seule la partie native
+  (permission, `LocationManager`) reste à valider sur appareil.
 - **Pont JavaScript** `addJavascriptInterface(new GeoBridge(),
   "AndroidLocation")` : exposer une interface Java à une page est sensible
   (CVE-2012-6636 sur les vieux Android). Ici le risque est maîtrisé :
@@ -139,7 +160,7 @@ toilettes-paris-android/
   navigation dans la WebView, aucune URL externe n'est chargée).
 - `onBackPressed()` est déprécié sur API 33+ (back prédictif) mais reste
   fonctionnel ; à migrer vers `OnBackInvokedDispatcher` si besoin.
-- Pour alléger **encore** : l'asset web domine (~640 Ko compressés).
-  Régénérer une variante « lite » côté web (moins d'étiquettes de rues,
-  simplification plus agressive dans `scripts/build_map.py`) puis relancer
-  `./build.sh`.
+- Pour alléger **encore** : l'asset web domine (~5,4 Mo compressés). Réduire
+  `MAX_LABELS`, augmenter les tolérances de simplification ou exclure davantage
+  de petites voiries dans `scripts/build_osm_map.py`, puis relancer la
+  génération web et `./build.sh`.
