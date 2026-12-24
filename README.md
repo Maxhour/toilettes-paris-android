@@ -1,13 +1,13 @@
-# Toilettes Paris — application Android (APK : 5,1 Mio) — attention, c'est full vibe codé.
+# Toilettes Paris — application Android (APK : 573 Kio) — attention, c'est full vibe codé.
 
 Application Android toute simple qui montre les sanisettes de Paris intra-muros
 
 ```
-APK final : dist/toilettes-paris.apk   (5 383 044 octets ≈ 5,1 Mio)
+APK final : dist/toilettes-paris.apk   (586 628 octets ≈ 573 Kio)
 ├── classes.dex .............. 8 176 octets (une seule Activity + son pont GPS !)
 ├── AndroidManifest.xml ...... 3 144 octets
 ├── resources.arsc + icônes .. ~10 Ko
-└── assets/www/index.html .... 17 563 994 octets → 5 354 012 octets compressés
+└── assets/www/index.html .... 2 036 292 octets → 557 974 octets compressés
 ```
 
 ## Installer sur un téléphone
@@ -31,13 +31,15 @@ générer une clé de release et modifier `build.sh` en conséquence.
 
 ## Fond de carte OpenStreetMap
 
-Le fond est désormais un **SVG vectoriel local généré depuis OpenStreetMap** :
-110 558 bâtiments, 136 335 tronçons de voirie, le rail, les plans d’eau, les
-parcs et 5 500 étiquettes. L’extrait **PBF** est lu directement avec Pyosmium,
-qui assemble les relations multipolygon ; aucun shapefile intermédiaire n’est
-utilisé. Un test automatique détecte les segments artificiels dans les plans
-d’eau. Il n’utilise ni tuiles raster ni service de carte en ligne. Bâtiments, rues résidentielles et petits chemins apparaissent
-progressivement au zoom pour préserver la lisibilité et la fluidité.
+Le fond est un **SVG vectoriel local allégé généré depuis OpenStreetMap** :
+5 781 bâtiments importants, 19 606 tronçons de rues, 6 027 espaces verts,
+511 étendues d’eau et 500 étiquettes. L’extrait **PBF** est lu directement avec
+Pyosmium, qui assemble les relations multipolygon ; aucun shapefile intermédiaire
+n’est utilisé. Le rail, les chemins piétons et cycles, les escaliers, les routes
+de service et le bâti ordinaire sont exclus. Les bâtiments importants sont
+visibles dès la vue générale et les rues résidentielles apparaissent au zoom.
+Un test automatique détecte les segments artificiels dans les plans d’eau.
+Il n’utilise ni tuiles raster ni service de carte en ligne.
 
 La mention **© OpenStreetMap contributors** est visible sur la carte et dans le
 pied de page (licence ODbL, <https://www.openstreetmap.org/copyright>). Les
@@ -131,7 +133,7 @@ toilettes-paris-android/
 - **`targetSdk 34`** : pas d'edge-to-edge forcé (Android 15), donc zéro code
   de gestion des insets.
 - Le DEX ne fait que **8 Ko** (WebView + pont GPS, APIs plateforme
-  uniquement) ; l'essentiel du poids reste l'app web (compressée ~×3,3
+  uniquement) ; l'essentiel du poids reste l'app web (compressée ~×3,6
   dans le zip de l'APK).
 
 ## Notes et limites (honnêteté)
@@ -148,7 +150,7 @@ toilettes-paris-android/
   sont activés exprès pour ça ; c'est une relaxation de sécurité acceptable
   car le contenu embarqué est local et de confiance), et le bouton
   « ◎ ME LOCALISER » (chaîne complète permission système → GPS → pont JS →
-  marqueur). Côté web, **146 vérifications Playwright passent** (positions
+  marqueur). Côté web, **151 vérifications Playwright passent** (positions
   mockées, clics réels, rotation, mode hors ligne) ; seule la partie native
   (permission, `LocationManager`) reste à valider sur appareil.
 - **Pont JavaScript** `addJavascriptInterface(new GeoBridge(),
@@ -160,7 +162,7 @@ toilettes-paris-android/
   navigation dans la WebView, aucune URL externe n'est chargée).
 - `onBackPressed()` est déprécié sur API 33+ (back prédictif) mais reste
   fonctionnel ; à migrer vers `OnBackInvokedDispatcher` si besoin.
-- Pour alléger **encore** : l'asset web domine (~5,4 Mo compressés). Réduire
-  `MAX_LABELS`, augmenter les tolérances de simplification ou exclure davantage
-  de petites voiries dans `scripts/build_osm_map.py`, puis relancer la
-  génération web et `./build.sh`.
+- Pour alléger **encore** : l'asset web domine (~558 Ko compressés). Ajuster
+  `MAX_LABELS`, les seuils `BUILDING_*` / `GREEN_*` et les tolérances de
+  simplification dans `scripts/build_osm_map.py`, puis relancer la génération
+  web et `./build.sh`.
